@@ -1,0 +1,56 @@
+{
+  "id": "demo-noisefree-618",
+  "schemaVersion": "1.0",
+  "title": "NoiseFree 降噪耳机 · 618 大促主视觉",
+  "brandName": "NoiseFree",
+  "designType": "电商大促主视觉 / 信息流广告图",
+  "targetAudience": "25–35 岁通勤族、常出差的城市白领，日均戴耳机 2 小时以上",
+  "usageScenario": "天猫店铺首屏 banner、抖音信息流广告（9:16 与 1:1 两版）",
+  "sourceUrl": "https://example.com/cases/noisefree-618",
+  "images": [
+    {
+      "url": "https://placehold.co/1200x1200/FFFFFF/262626/png?text=NoiseFree+618+1%3A1",
+      "source": "url",
+      "alt": "NoiseFree 618 主视觉 1:1 版示意"
+    },
+    {
+      "url": "https://placehold.co/720x1280/FFFFFF/262626/png?text=NoiseFree+618+9%3A16",
+      "source": "url",
+      "alt": "NoiseFree 618 主视觉 9:16 版示意"
+    }
+  ],
+  "infoHierarchy": {
+    "readingOrder": {
+      "first": "居中的黑色耳机产品大图，占画面约六成",
+      "second": "产品图右侧的判断性大标题「把地铁调成静音」",
+      "next": "标题下方的橙色价格按钮「618 直降 300 · 到手 1299」"
+    },
+    "salienceReason": "产品图面积最大、与纯白底对比最强；标题用 48px 粗体且周围留白最多；价格按钮是画面唯一的橙色，视线自然落上去。",
+    "infoPriority": {
+      "mustKnow": "618 直降 300 元，到手价 1299 元。",
+      "supplementary": "降噪深度 42dB、续航 30 小时的技术小字，以及品牌 logo 和版权行。",
+      "rationale": "把价格和主标题放在同一视线带，用户看完「静音」判断后立刻看到代价，不用再找；技术参数缩到左下角，想深究的人才会看。",
+      "clarity": "清晰。从产品图到大标题再到价格是一条直线，右上角按钮承接下一步，客户能顺着看懂重点并找到下一步。"
+    }
+  },
+  "visualBreakdown": {
+    "color": "主色深灰呼应「安静」，强调色荧光橙只出现在价格按钮上；白底占七成，给人克制、可信的感觉。",
+    "typography": "标题用无衬线粗体 48px，正文同族常规 16px，靠字重和字号拉开层级，长参数压到 12px。",
+    "layout": "左图右文两栏，文字左对齐；产品图下方留一行空白把视线推向价格；技术参数统一缩进到左下角。",
+    "imagery": "一张黑色耳机产品图说明主体；三个线性图标分别对应降噪、续航、便携，每个图标配 6 字短说明。",
+    "overallStyle": "克制、科技。依据是纯白底、无渐变、只有一处高亮色和大量留白。"
+  },
+  "commercialExpression": {
+    "strengths": "「直降 300」与大标题在同一视线高度；产品图占 60% 面积，核心优势「降噪」用图标直接点明，希望客户先记住安静再看到价格。",
+    "weaknesses": "「立即购买」和「了解详情」同宽同色，下一步不明确；英文标语在小图里缩到 10px 以下几乎读不清。"
+  },
+  "futureLearning": {
+    "practice": "把唯一强调色只留给行动按钮，其余信息全用黑白灰，用颜色数量控制视觉噪音。",
+    "practiceUsage": "可直接用在下一张耳机类活动海报的右下角价格区，按钮之外不再出现第二种颜色。",
+    "directReference": "单强调色原则、左图右文的信息分组、图标配 6 字短说明、价格与主标题同视线带。",
+    "adaptations": "若用到 Youdao Ads 物料，需换品牌主色、把英文文案压到 12 词以内，并适配投放场景的小图尺寸。"
+  },
+  "promptNote": "参考 Youdao Ads 品牌规范、英文文案长度或投放场景调整",
+  "createdAt": "2026-12-10T08:30:00.000Z",
+  "updatedAt": "2026-12-10T08:30:00.000Z"
+}

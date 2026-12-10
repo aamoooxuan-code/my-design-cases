@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#FFFFFF"/>
+  <rect x="0.5" y="0.5" width="1199" height="629" fill="none" stroke="#262626"/>
+  <text x="96" y="300" font-family="sans-serif" font-size="76" font-weight="700" fill="#262626">设计案例知识库</text>
+  <text x="96" y="382" font-family="sans-serif" font-size="34" fill="#595959">把你看到的好设计，拆成下次能用的方法。</text>
+  <path d="M96 440h1008" fill="none" stroke="#E5E5E5"/>
+  <text x="96" y="494" font-family="sans-serif" font-size="24" fill="#666666">收集 · 拆解 · 归档</text>
+</svg>
