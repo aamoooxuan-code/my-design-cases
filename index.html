@@ -75,6 +75,9 @@
     <section id="view-list" class="view container container-list" aria-label="案例列表">
       <div id="list-notices" class="notice-stack"></div>
 
+      <!-- 二级频道 Tab，参考活动行的「精选 / 会员 / 榜单」 -->
+      <nav id="channel-tabs" class="channel-tabs" aria-label="内容频道"></nav>
+
       <div id="list-hero" class="hero">
         <h1>把你看到的好设计，拆成下次能用的方法。</h1>
         <p class="lead">收藏让你停下来的设计，按自己的问题逐项拆开。下次要做活动海报或产品宣传时，翻开就能用。</p>
@@ -85,20 +88,41 @@
         <p class="trust micro">案例写进你自己的 GitHub 仓库 · Token 只存在这台设备</p>
       </div>
 
+      <!-- 分类图标栏，参考活动行首页的分类宫格 -->
+      <section class="category-rail" aria-labelledby="category-rail-title">
+        <div class="rail-head">
+          <h2 id="category-rail-title">按类型逛逛</h2>
+          <span class="caption">点一个分类，只看这一类设计</span>
+        </div>
+        <div id="category-items" class="category-items"></div>
+      </section>
+
       <section id="list-cases" class="cases-section" aria-labelledby="cases-title">
         <div class="cases-head">
           <div class="cases-head-text">
-            <h2 id="cases-title">全部案例</h2>
-            <p class="caption">按最近更新排序。点开一张卡片查看完整拆解。</p>
+            <h2 id="cases-title">为你推荐</h2>
+            <p class="caption" id="cases-caption">按最近更新排序。点开一张卡片查看完整拆解。</p>
           </div>
           <div class="cases-controls">
-            <div id="filter-tags" class="filter-tags" hidden></div>
             <label class="sort-control" for="sort-select">排序
               <select id="sort-select" class="input select-input">
                 <option value="updated">最近更新</option>
-                <option value="created">最早添加</option>
+                <option value="created">最近收录</option>
+                <option value="title">名称 A–Z</option>
               </select>
             </label>
+          </div>
+        </div>
+
+        <!-- 多行筛选，参考活动行分类页的「城市 / 分类 / 时间 / 形式」 -->
+        <div class="filter-bar">
+          <div class="filter-row">
+            <span class="filter-label">分类</span>
+            <div id="filter-tags" class="filter-tags"></div>
+          </div>
+          <div class="filter-row">
+            <span class="filter-label">时间</span>
+            <div id="time-tags" class="filter-tags"></div>
           </div>
         </div>
 

@@ -58,7 +58,7 @@
   /* 26 个模板字段 + promptNote；字段名严格使用 §6 契约键（camelCase） */
   var FIELD_GROUPS = [
     {
-      title: '基础信息',
+      key: 'basic', title: '基础信息',
       fields: [
         { path: 'title', label: '案例名称', placeholder: '例：NoiseFree 降噪耳机 618 主视觉', help: '给这个案例起个能在列表里一眼认出的名字。', required: true, wide: true },
         { path: 'brandName', label: '品牌名称', placeholder: '例：NoiseFree', required: true },
@@ -68,7 +68,7 @@
       ]
     },
     {
-      title: '信息层级',
+      key: 'hierarchy', title: '信息层级',
       intro: '先按实际阅读顺序还原，再判断信息主次。',
       fields: [
         { path: 'infoHierarchy.readingOrder.first', label: '第一眼看到', placeholder: '例：居中的黑色耳机产品大图', help: '先记录实际阅读顺序，别急着评价好坏。', area: true, wide: true },
@@ -82,7 +82,7 @@
       ]
     },
     {
-      title: '视觉设计拆解',
+      key: 'visual', title: '视觉设计拆解',
       intro: '按色彩、字体、排版、图片与元素、整体风格五项逐一拆。',
       fields: [
         { path: 'visualBreakdown.color', label: '色彩', placeholder: '例：主色深灰呼应「安静」，强调色荧光橙只出现在价格按钮上。', help: '主色和强调色用在哪里？为什么使用这个色调？给人什么感觉？', area: true, wide: true },
@@ -93,14 +93,14 @@
       ]
     },
     {
-      title: '商业表达',
+      key: 'commercial', title: '商业表达',
       fields: [
         { path: 'commercialExpression.strengths', label: '优点', placeholder: '例：「直降 300」与大标题在同一视线高度；产品图占 60% 面积。', help: '这张作品好的地方在哪里？想传达什么、希望客户记住什么；核心优势有没有被突出，它出现在画面哪里。', area: true, wide: true },
         { path: 'commercialExpression.weaknesses', label: '缺点', placeholder: '例：「立即购买」和「了解详情」同宽同色，下一步不明确。', help: '有哪些需要改进的地方？', area: true, wide: true }
       ]
     },
     {
-      title: '对未来设计工作的借鉴',
+      key: 'future', title: '对未来设计工作的借鉴',
       intro: '写清能用在哪、放在哪，以及哪些要按品牌规范调整。',
       fields: [
         { path: 'futureLearning.practice', label: '值得学习的做法', placeholder: '例：把唯一强调色只留给行动按钮，其余信息全用黑白灰。', help: '写出一个值得学习的做法。', area: true, wide: true },
@@ -113,6 +113,21 @@
 
   var SOURCE_FIELD = { path: 'sourceUrl', label: '原始来源链接', placeholder: 'https://…', help: '原作品出处，方便日后回溯。' };
   var PROMPT_FIELD = { path: 'promptNote', label: '提示语（可编辑）', help: '模板参考，可以根据自己的调研偏好自己修改，每个案例单独填写。', area: true, wide: true };
+
+  /* 参考活动行的首页结构：频道 Tab + 分类图标栏 + 分区卡片网格 */
+  var CHANNELS = [
+    { key: 'featured', label: '精选' },
+    { key: 'all', label: '全部案例' },
+    { key: 'recent', label: '最近收录' }
+  ];
+  var CATEGORY_ICONS = ['icon-image', 'icon-edit', 'icon-folder', 'icon-link', 'icon-search', 'icon-plus', 'icon-check', 'icon-info'];
+  var CATEGORY_FALLBACKS = ['全部', '海报', '品牌视觉', '包装', 'UI 界面', '电商', '插画', '其他'];
+  var TIME_FILTERS = [
+    { key: 'all', label: '全部时间' },
+    { key: '30d', label: '近 30 天' },
+    { key: '90d', label: '近 90 天' },
+    { key: 'year', label: '今年' }
+  ];
 
   /* ============ 2. 工具函数 ============ */
 
@@ -249,6 +264,30 @@
     return value;
   }
 
+  /* 每个分析部分（section）的可选配图，键为 section key，值为图片数组。全部选填 */
+  var SECTION_KEYS = ['basic', 'hierarchy', 'visual', 'commercial', 'future', 'source'];
+
+  function sectionImageList(form, key) {
+    if (!form.sectionImages || typeof form.sectionImages !== 'object') form.sectionImages = {};
+    if (!Array.isArray(form.sectionImages[key])) form.sectionImages[key] = [];
+    return form.sectionImages[key];
+  }
+
+  function normalizeSectionImages(raw) {
+    var out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    SECTION_KEYS.forEach(function (key) {
+      if (!Array.isArray(raw[key])) return;
+      var list = raw[key].filter(function (item) { return item && typeof item === 'object'; })
+        .map(function (item) {
+          return { url: String(item.url || ''), source: item.source === 'repo' ? 'repo' : 'url', alt: String(item.alt || '') };
+        })
+        .filter(function (item) { return !!item.url; });
+      if (list.length) out[key] = list;
+    });
+    return out;
+  }
+
   function createEmptyCase() {
     return {
       id: '',
@@ -260,6 +299,7 @@
       usageScenario: '',
       sourceUrl: '',
       images: [],
+      sectionImages: {},
       infoHierarchy: {
         readingOrder: { first: '', second: '', next: '' },
         salienceReason: '',
@@ -285,6 +325,7 @@
         alt: String(item.alt || '')
       };
     }) : [];
+    out.sectionImages = normalizeSectionImages(out.sectionImages);
     ['_sha', '_rawUrl', '_path'].forEach(function (key) {
       if (raw && raw[key]) out[key] = raw[key];
     });
@@ -520,6 +561,8 @@
     cases: [],
     query: '',
     typeFilter: '',
+    timeFilter: 'all',
+    channel: 'all',
     sort: 'updated',
     loading: false,
     encodingOk: true,
@@ -634,21 +677,143 @@
     refreshWriteControls();
   }
 
+  function withinTimeFilter(item) {
+    if (state.timeFilter === 'all') return true;
+    var raw = item.updatedAt || item.createdAt || '';
+    var time = Date.parse(raw);
+    if (isNaN(time)) return true;
+    if (state.timeFilter === 'year') return new Date(time).getFullYear() === new Date().getFullYear();
+    var days = state.timeFilter === '30d' ? 30 : 90;
+    return Date.now() - time <= days * 24 * 60 * 60 * 1000;
+  }
+
   function filteredCases() {
     var query = state.query.trim().toLowerCase();
     var list = state.cases.filter(function (item) {
       if (!item) return false;
       if (state.typeFilter && String(item.designType || '') !== state.typeFilter) return false;
+      if (!withinTimeFilter(item)) return false;
       if (!query) return true;
       return [item.title, item.brandName, item.designType].some(function (value) {
         return String(value || '').toLowerCase().indexOf(query) !== -1;
       });
     });
     list.sort(function (a, b) {
-      if (state.sort === 'created') return String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
+      if (state.sort === 'title') return String(a.title || '').localeCompare(String(b.title || ''), 'zh-Hans-CN');
+      if (state.sort === 'created') return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
       return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
     });
+    if (state.channel === 'featured') {
+      list = list.filter(function (item) { return (item.images || []).length > 0; });
+    }
     return list;
+  }
+
+  function buildChannelTabs() {
+    var box = $('#channel-tabs');
+    clearNode(box);
+    CHANNELS.forEach(function (channel) {
+      var button = el('button', {
+        type: 'button', className: 'channel-tab',
+        text: channel.label,
+        'aria-pressed': state.channel === channel.key ? 'true' : 'false'
+      });
+      button.addEventListener('click', function () {
+        state.channel = channel.key;
+        state.sort = channel.key === 'recent' ? 'created' : (channel.key === 'featured' ? 'updated' : state.sort);
+        var select = $('#sort-select');
+        if (select) select.value = state.sort;
+        buildChannelTabs();
+        applyChannelCopy();
+        renderCaseGrid();
+      });
+      box.appendChild(button);
+    });
+  }
+
+  function applyChannelCopy() {
+    var title = $('#cases-title');
+    var caption = $('#cases-caption');
+    if (!title || !caption) return;
+    if (state.channel === 'featured') {
+      title.textContent = '为你推荐';
+      caption.textContent = '带设计图的精选案例，按最近更新排序。点开一张卡片查看完整拆解。';
+    } else if (state.channel === 'recent') {
+      title.textContent = '最近收录';
+      caption.textContent = '按收录顺序排列，带序号方便回看。';
+    } else {
+      title.textContent = '全部案例';
+      caption.textContent = '共 ' + state.cases.length + ' 条。可按分类、时间筛选，或换个排序。';
+    }
+  }
+
+  function buildTimeTags() {
+    var box = $('#time-tags');
+    clearNode(box);
+    TIME_FILTERS.forEach(function (item) {
+      var button = el('button', {
+        type: 'button', className: 'tag', text: item.label,
+        'aria-pressed': state.timeFilter === item.key ? 'true' : 'false'
+      });
+      button.addEventListener('click', function () {
+        state.timeFilter = item.key;
+        buildTimeTags();
+        renderCaseGrid();
+      });
+      box.appendChild(button);
+    });
+  }
+
+  function buildCategoryItems() {
+    var box = $('#category-items');
+    clearNode(box);
+    var types = [];
+    state.cases.forEach(function (item) {
+      var value = item && String(item.designType || '').trim();
+      if (value && types.indexOf(value) === -1) types.push(value);
+    });
+
+    var all = el('button', {
+      type: 'button', className: 'category-item',
+      'aria-pressed': state.typeFilter === '' ? 'true' : 'false',
+      'aria-label': '全部案例，' + state.cases.length + ' 个'
+    });
+    all.appendChild(icon('icon-folder', 'category-icon'));
+    all.appendChild(el('span', { className: 'category-name', text: '全部' }));
+    all.appendChild(el('span', { className: 'category-count micro', text: String(state.cases.length) }));
+    all.addEventListener('click', function () {
+      state.typeFilter = '';
+      state.channel = 'all';
+      buildChannelTabs();
+      applyChannelCopy();
+      buildFilterTags();
+      buildCategoryItems();
+      renderCaseGrid();
+    });
+    box.appendChild(all);
+
+    var categories = types.length ? types : CATEGORY_FALLBACKS.slice(1);
+    categories.slice(0, 7).forEach(function (name, index) {
+      var count = state.cases.filter(function (item) { return String(item.designType || '').trim() === name; }).length;
+      var button = el('button', {
+        type: 'button', className: 'category-item',
+        'aria-pressed': state.typeFilter === name ? 'true' : 'false',
+        'aria-label': name + '，' + count + ' 个案例'
+      });
+      button.appendChild(icon(CATEGORY_ICONS[index % CATEGORY_ICONS.length], 'category-icon'));
+      button.appendChild(el('span', { className: 'category-name', text: name }));
+      button.appendChild(el('span', { className: 'category-count micro', text: String(count) }));
+      button.addEventListener('click', function () {
+        state.typeFilter = state.typeFilter === name ? '' : name;
+        state.channel = 'all';
+        buildChannelTabs();
+        applyChannelCopy();
+        buildFilterTags();
+        buildCategoryItems();
+        renderCaseGrid();
+      });
+      box.appendChild(button);
+    });
   }
 
   function buildFilterTags() {
@@ -659,8 +824,7 @@
       var value = item && String(item.designType || '').trim();
       if (value && types.indexOf(value) === -1) types.push(value);
     });
-    box.hidden = types.length === 0;
-    if (!types.length) return;
+    if (!types.length) types = CATEGORY_FALLBACKS.slice(1);
     var values = [''].concat(types);
     values.forEach(function (value) {
       var button = el('button', {
@@ -672,6 +836,7 @@
       button.addEventListener('click', function () {
         state.typeFilter = value;
         buildFilterTags();
+        buildCategoryItems();
         renderCaseGrid();
       });
       box.appendChild(button);
@@ -696,9 +861,10 @@
     return (chars.length > 18 ? chars.slice(0, 18).join('') + '…' : chars.join('')) + '｜设计案例分析';
   }
 
-  function buildCard(item, position) {
+  function buildCard(item, position, rank) {
     var card = el('article', { className: 'card' });
     var href = '#/case/' + encodeURIComponent(item.id || '');
+    if (rank) card.appendChild(el('span', { className: 'card-rank', text: String(rank).padStart(2, '0') }));
     var cover = el('a', { className: 'card-cover', href: href, 'aria-label': '查看案例：' + (item.title || '') });
     var coverItem = item.images && item.images[0];
     var coverUrl = getImageUrl(coverItem);
@@ -749,7 +915,9 @@
     empty.hidden = list.length > 0 || state.loading;
     if (!list.length) return;
     var fragment = document.createDocumentFragment();
-    list.forEach(function (item, index) { fragment.appendChild(buildCard(item, index)); });
+    list.forEach(function (item, index) {
+      fragment.appendChild(buildCard(item, index, state.channel === 'recent' ? index + 1 : null));
+    });
     grid.appendChild(fragment);
   }
 
@@ -761,11 +929,18 @@
     $('#list-empty').hidden = true;
   }
 
+  function renderListChrome() {
+    buildChannelTabs();
+    applyChannelCopy();
+    buildTimeTags();
+    buildFilterTags();
+    buildCategoryItems();
+  }
+
   async function loadCases() {
     if (!hasRepoConfig()) {
       state.cases = [];
-      clearNode($('#filter-tags'));
-      $('#filter-tags').hidden = true;
+      renderListChrome();
       renderCaseGrid();
       return;
     }
@@ -789,7 +964,7 @@
         }
       });
       state.cases = loaded.filter(Boolean);
-      buildFilterTags();
+      renderListChrome();
       renderCaseGrid();
     } catch (error) {
       renderListError(error);
@@ -820,9 +995,24 @@
     return section;
   }
 
-  function buildGallery(caseData) {
+  var SECTION_LABELS = {
+    basic: '基础信息', hierarchy: '信息层级', visual: '视觉设计拆解',
+    commercial: '商业表达', future: '对未来设计工作的借鉴', source: '来源与原始链接'
+  };
+
+  /* 详情页：把某个部分的可选配图追加到该区块末尾 */
+  function appendSectionImages(section, caseData, key) {
+    var list = (caseData.sectionImages || {})[key] || [];
+    if (!list.length) return;
+    var wrap = el('div', { className: 'section-gallery' });
+    wrap.appendChild(el('p', { className: 'section-gallery-label micro', text: SECTION_LABELS[key] + ' · 配图' }));
+    wrap.appendChild(buildGallery(list));
+    section.appendChild(wrap);
+  }
+
+  function buildGallery(images) {
     var gallery = el('div', { className: 'gallery' });
-    (caseData.images || []).forEach(function (item) {
+    (images || []).forEach(function (item) {
       var url = getImageUrl(item);
       var figure = el('figure', { className: 'gallery-item' });
       if (url) {
@@ -862,7 +1052,7 @@
 
     if ((caseData.images || []).length) {
       var gallerySection = detailSection('设计图', '查看这一案例对应的设计稿，可放大。');
-      gallerySection.appendChild(buildGallery(caseData));
+      gallerySection.appendChild(buildGallery(caseData.images));
       view.appendChild(gallerySection);
     }
 
@@ -908,6 +1098,7 @@
       kv.appendChild(el('dd', { text: String(pair[1] || '').trim() || '—' }));
     });
     basic.appendChild(kv);
+    appendSectionImages(basic, caseData, 'basic');
     view.appendChild(basic);
 
     /* 基础信息已在上方键值区完整呈现，这里只渲染其余四组，避免重复区块 */
@@ -916,6 +1107,7 @@
       group.fields.forEach(function (field) {
         section.appendChild(fieldBlock(field.label, getByPath(caseData, field.path)));
       });
+      appendSectionImages(section, caseData, group.key);
       view.appendChild(section);
     });
 
@@ -925,6 +1117,7 @@
     } else {
       sourceSection.appendChild(el('p', { className: 'long-text empty-value', text: '—' }));
     }
+    appendSectionImages(sourceSection, caseData, 'source');
     view.appendChild(sourceSection);
 
     view.appendChild(el('div', { className: 'prompt-note', text: caseData.promptNote || '' }));
@@ -1174,6 +1367,174 @@
     reader.readAsDataURL(file);
   }
 
+  /* ===== 每个部分的可选配图（全部选填，独立于顶部设计图） ===== */
+
+  function showSectionImageError(box, message) {
+    var slot = box.querySelector('.section-image-error');
+    if (!slot) return;
+    clearNode(slot);
+    slot.appendChild(el('p', { className: 'inline-error micro', text: message, role: 'alert' }));
+  }
+
+  function buildSectionImageRow(item, index) {
+    var row = el('div', { className: 'image-row section-image-row', dataset: { secIndex: String(index) } });
+    var previewUrl = item._preview || getImageUrl(item);
+    if (previewUrl) {
+      var preview = el('img', { className: 'image-preview', src: previewUrl, alt: '' });
+      preview.addEventListener('error', function () {
+        var holder = el('div', { className: 'image-preview-empty' }, [icon('icon-image')]);
+        if (preview.parentNode) preview.parentNode.replaceChild(holder, preview);
+      });
+      row.appendChild(preview);
+    } else {
+      row.appendChild(el('div', { className: 'image-preview-empty' }, [icon('icon-image')]));
+    }
+
+    var fields = el('div', { className: 'image-fields' });
+    var urlLabel = el('label', { className: 'sr-only', text: '配图的外链地址' });
+    var urlInput = el('input', {
+      className: 'input', type: 'text', value: item.source === 'url' ? item.url : '',
+      placeholder: item.source === 'repo' ? '本地图片已选择' : 'https://…',
+      'data-sec-field': 'url', autocomplete: 'off'
+    });
+    if (item.source === 'repo') urlInput.disabled = true;
+    var altLabel = el('label', { className: 'sr-only', text: '配图说明' });
+    var altInput = el('input', {
+      className: 'input', type: 'text', value: item.alt || '',
+      placeholder: '图片说明（可留空）', 'data-sec-field': 'alt', autocomplete: 'off'
+    });
+    fields.appendChild(urlLabel);
+    fields.appendChild(urlInput);
+    fields.appendChild(altLabel);
+    fields.appendChild(altInput);
+    row.appendChild(fields);
+
+    var remove = el('button', {
+      type: 'button', className: 'icon-btn image-remove',
+      'aria-label': '移除这张配图', 'data-sec-action': 'remove'
+    });
+    remove.appendChild(icon('icon-trash'));
+    row.appendChild(remove);
+    return row;
+  }
+
+  function renderSectionImageList(box, key) {
+    var list = box.querySelector('.section-image-list');
+    if (!list) return;
+    clearNode(list);
+    var items = sectionImageList(state.form, key);
+    items.forEach(function (item, index) { list.appendChild(buildSectionImageRow(item, index)); });
+    var empty = box.querySelector('.section-image-empty');
+    if (empty) empty.hidden = items.length > 0;
+  }
+
+  function handleSectionImageFile(file, box, key, index) {
+    if (!file) return;
+    if (file.size > MAX_IMAGE_BYTES) { showSectionImageError(box, MSG.imageTooLarge); return; }
+    if (!/^image\//i.test(file.type) && !/\.(png|jpe?g|gif|webp|svg)$/i.test(file.name || '')) {
+      showSectionImageError(box, '请选择图片文件（PNG、JPG、GIF、WebP 或 SVG）。');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var dataUrl = String(reader.result || '');
+      var comma = dataUrl.indexOf(',');
+      var base64 = comma >= 0 ? dataUrl.slice(comma + 1) : '';
+      if (!base64) { showSectionImageError(box, '图片读取失败，请重试。'); return; }
+      var filename = makeAssetName(file.name);
+      var relativePath = 'assets/' + filename;
+      var item = sectionImageList(state.form, key)[index];
+      if (!item) return;
+      item.source = 'repo';
+      item.url = relativePath;
+      item._preview = dataUrl;
+      state.pendingUploads = state.pendingUploads.filter(function (asset) { return asset.path !== relativePath; });
+      state.pendingUploads.push({ filename: filename, path: relativePath, content: base64 });
+      renderSectionImageList(box, key);
+      scheduleDraftSave();
+    };
+    reader.onerror = function () { showSectionImageError(box, '图片读取失败，请重试。'); };
+    reader.readAsDataURL(file);
+  }
+
+  function buildSectionImageBox(key, label) {
+    var box = el('div', { className: 'section-image-box field field--wide', dataset: { secKey: key } });
+    var head = el('div', { className: 'section-image-head' });
+    head.appendChild(el('span', { className: 'section-image-label', text: (label || '配图') + '（选填）' }));
+    var tools = el('div', { className: 'section-image-tools' });
+
+    var addUrl = el('button', { type: 'button', className: 'btn btn-secondary section-image-btn', text: '插入外链图片' });
+    addUrl.appendChild(icon('icon-image'));
+    addUrl.addEventListener('click', function () {
+      sectionImageList(state.form, key).push({ url: '', source: 'url', alt: '' });
+      renderSectionImageList(box, key);
+      scheduleDraftSave();
+      var inputs = box.querySelectorAll('[data-sec-field="url"]:not([disabled])');
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    });
+
+    var fileInput = el('input', {
+      type: 'file', className: 'file-input',
+      accept: 'image/png,image/jpeg,image/gif,image/webp,image/svg+xml'
+    });
+    var pickLabel = el('label', { className: 'btn btn-secondary section-image-btn' }, [icon('icon-upload'), document.createTextNode('插入本地图片'), fileInput]);
+    tools.appendChild(addUrl);
+    tools.appendChild(pickLabel);
+    head.appendChild(tools);
+    box.appendChild(head);
+    box.appendChild(el('p', { className: 'section-image-hint micro', text: '选填：可为这个部分补充参考图、局部截图或标注图。外链填 http(s) 地址，本地图片 ≤ 2MB。' }));
+
+    box.appendChild(el('p', { className: 'section-image-empty micro', text: '这个部分还没有配图，直接留空也可以。', hidden: true }));
+    var list = el('div', { className: 'section-image-list' });
+    box.appendChild(list);
+    var errorSlot = el('div', { className: 'section-image-error' });
+    box.appendChild(errorSlot);
+
+    list.addEventListener('input', function (event) {
+      var field = event.target.dataset && event.target.dataset.secField;
+      if (!field) return;
+      var row = event.target.closest('.section-image-row');
+      if (!row) return;
+      var item = sectionImageList(state.form, key)[Number(row.dataset.secIndex)];
+      if (item) { item[field] = event.target.value; scheduleDraftSave(); }
+    });
+    list.addEventListener('change', function (event) {
+      var field = event.target.dataset && event.target.dataset.secField;
+      if (!field) return;
+      var row = event.target.closest('.section-image-row');
+      if (!row) return;
+      var item = sectionImageList(state.form, key)[Number(row.dataset.secIndex)];
+      if (item) { item[field] = event.target.value; scheduleDraftSave(); }
+    });
+    list.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-sec-action="remove"]');
+      if (!button) return;
+      var row = button.closest('.section-image-row');
+      var index = Number(row.dataset.secIndex);
+      var items = sectionImageList(state.form, key);
+      var removed = items[index];
+      if (removed && /^assets\//.test(removed.url || '')) {
+        state.pendingUploads = state.pendingUploads.filter(function (asset) { return asset.path !== removed.url; });
+      }
+      items.splice(index, 1);
+      renderSectionImageList(box, key);
+      scheduleDraftSave();
+    });
+    fileInput.addEventListener('change', function () {
+      var file = fileInput.files && fileInput.files[0];
+      fileInput.value = '';
+      if (!file) return;
+      var items = sectionImageList(state.form, key);
+      items.push({ url: '', source: 'repo', alt: '' });
+      var index = items.length - 1;
+      renderSectionImageList(box, key);
+      handleSectionImageFile(file, box, key, index);
+    });
+
+    renderSectionImageList(box, key);
+    return box;
+  }
+
   function buildImageSection() {
     var made = makeSection('图片与来源');
     var body = made.body;
@@ -1208,6 +1569,7 @@
     var sourceWrap = buildField(SOURCE_FIELD, state.form);
     var promptWrap = buildField(PROMPT_FIELD, state.form);
     body.appendChild(sourceWrap);
+    body.appendChild(buildSectionImageBox('source', '来源与原始链接配图'));
     body.appendChild(promptWrap);
 
     list.addEventListener('input', handleImageInput);
@@ -1259,7 +1621,8 @@
     window.clearTimeout(scheduleDraftSave.timer);
     scheduleDraftSave.timer = window.setTimeout(function () {
       var key = DRAFT_PREFIX + (state.mode === 'new' ? 'new' : state.currentId);
-      var ok = storageSet(key, JSON.stringify(state.form));
+      /* 剥离 _preview 等内存态（本地图片的 base64 预览不写入草稿，避免撑爆 localStorage） */
+      var ok = storageSet(key, JSON.stringify(stripInternal(state.form)));
       if (marker) marker.textContent = ok ? '草稿已暂存' : '草稿暂存失败（浏览器限制）';
     }, 500);
   }
@@ -1292,6 +1655,16 @@
     if (form.sourceUrl && !safeUrl(form.sourceUrl)) {
       errors.push({ message: MSG.urlInvalid, focus: '#f-sourceUrl' });
     }
+    /* 配图全部选填；只校验已填写的项，空行直接忽略 */
+    SECTION_KEYS.forEach(function (key) {
+      (form.sectionImages && form.sectionImages[key] || []).forEach(function (item) {
+        if (item.source === 'url') {
+          if (String(item.url || '').trim() && !safeUrl(item.url)) {
+            errors.push({ message: (SECTION_LABELS[key] || '配图') + '有一张外链图片需要完整的 http(s) 地址。' });
+          }
+        }
+      });
+    });
     return errors;
   }
 
@@ -1320,6 +1693,7 @@
       images: (form.images || []).map(function (item) {
         return { url: String(item.url || ''), source: item.source === 'repo' ? 'repo' : 'url', alt: String(item.alt || '') };
       }),
+      sectionImages: normalizeSectionImages(form.sectionImages),
       infoHierarchy: {
         readingOrder: {
           first: String(form.infoHierarchy.readingOrder.first || ''),
@@ -1468,6 +1842,7 @@
       var made = makeSection(group.title);
       if (group.intro) made.body.appendChild(el('p', { className: 'detail-section-intro field--wide', text: group.intro }));
       group.fields.forEach(function (field) { made.body.appendChild(buildField(field, state.form)); });
+      made.body.appendChild(buildSectionImageBox(group.key, group.title + '配图'));
       view.appendChild(made.section);
     });
 
@@ -1611,6 +1986,11 @@
     });
     $('#sort-select').addEventListener('change', function () {
       state.sort = this.value;
+      if (state.channel !== 'all') {
+        state.channel = 'all';
+        buildChannelTabs();
+        applyChannelCopy();
+      }
       renderCaseGrid();
     });
 
