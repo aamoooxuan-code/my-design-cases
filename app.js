@@ -860,6 +860,12 @@
     breadcrumb.appendChild(el('span', { className: 'current', text: caseData.title || '未命名案例' }));
     view.appendChild(breadcrumb);
 
+    if ((caseData.images || []).length) {
+      var gallerySection = detailSection('设计图', '查看这一案例对应的设计稿，可放大。');
+      gallerySection.appendChild(buildGallery(caseData));
+      view.appendChild(gallerySection);
+    }
+
     var head = el('div', { className: 'detail-head' });
     var headRow = el('div', { className: 'detail-head-row' });
     headRow.appendChild(el('h1', { text: caseData.title || '未命名案例' }));
@@ -889,12 +895,6 @@
         (caseData.updatedAt ? ' · 更新于 ' + formatTime(caseData.updatedAt) : '')
     }));
     view.appendChild(head);
-
-    if ((caseData.images || []).length) {
-      var gallerySection = detailSection('设计图', '查看这一案例对应的设计稿，可放大。');
-      gallerySection.appendChild(buildGallery(caseData));
-      view.appendChild(gallerySection);
-    }
 
     var basic = detailSection('基础信息');
     var kv = el('dl', { className: 'kv-grid' });
@@ -1463,13 +1463,13 @@
     view.appendChild(head);
     view.appendChild(el('div', { className: 'notice-stack', id: 'editor-notices' }));
 
+    view.appendChild(buildImageSection());
     FIELD_GROUPS.forEach(function (group) {
       var made = makeSection(group.title);
       if (group.intro) made.body.appendChild(el('p', { className: 'detail-section-intro field--wide', text: group.intro }));
       group.fields.forEach(function (field) { made.body.appendChild(buildField(field, state.form)); });
       view.appendChild(made.section);
     });
-    view.appendChild(buildImageSection());
 
     var actions = el('div', { className: 'sticky-actions' });
     var cancel = el('button', { type: 'button', className: 'btn btn-secondary', id: 'editor-cancel', text: '取消' });
