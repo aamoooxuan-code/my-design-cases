@@ -1,0 +1,51 @@
+{
+  "id": "tob-tomato-website",
+  "schemaVersion": "1.0",
+  "title": "西红柿互动 Tomato Interactive｜官网全新升级",
+  "brandName": "西红柿互动 Tomato Interactive",
+  "designType": "To B 官网整合营销 / 品牌官网改版（获客转化）",
+  "targetAudience": "中国出海品牌主（电商 / 游戏 / 消费电子）、想进入亚洲市场的国际品牌",
+  "usageScenario": "官网首屏与官网上新公告、微信公众号、行业峰会、海外地标户外大屏（沙特 KAFD 等）",
+  "sourceUrl": "https://www.the-tomato.com/zh/home/",
+  "images": [
+    {
+      "url": "assets/tob-tomato-home.png",
+      "source": "repo",
+      "alt": "西红柿互动官网首屏——LET US JUICY THE WORLD + 玻璃质感 3D 番茄"
+    }
+  ],
+  "infoHierarchy": {
+    "readingOrder": {
+      "first": "超大英文标语 LET US JUICY THE WORLD + 一只玻璃质感 3D 番茄。品牌名即符号，符号即画面，一眼记住。",
+      "second": "黑色胶囊按钮「联系我们 →」——明确行动召唤；配合「AI 驱动的全球整合营销平台」副标题。",
+      "next": "六大服务（红人营销 / 媒介采买 / 社会化营销 / 公关传播 / IP 合作 / 设计咨询）+ Tomato AI；经典案例（ANKER、Haier、海信、科沃斯等）配 200 万 / 47 亿 / 4 亿等量化成果。"
+    },
+    "salienceReason": "标语用超大字号占左半屏，3D 番茄占右半屏，二者是绝对视觉焦点；CTA 用实心黑按钮反白字，在白底上跳出。",
+    "infoPriority": {
+      "mustKnow": "品牌记忆点（番茄 + Juicy 双关）+「AI 驱动的全球整合营销平台」定位。",
+      "supplementary": "六大服务清单、经典案例与亿级曝光数据。",
+      "rationale": "首屏先打品牌记忆，服务与案例往下铺；转化钩子 = 官网上新『前 10 名咨询并合作送 100 美元广告金』限时激励。",
+      "clarity": "符号 slogan 三位一体最易记。看完希望对方记住番茄符号、点击『联系我们』或扫码、领广告金优惠并进入商务洽谈。"
+    }
+  },
+  "visualBreakdown": {
+    "color": "极简白底 + 黑字 + 番茄红橙作为唯一高饱和点缀，克制且有记忆点。",
+    "typography": "无衬线英文粗 / 中字重，中西混排；标语分行断句（LET US / JUICY / THE WORLD）制造节奏。",
+    "layout": "经典左右分栏——左文案、右主视觉，大面积留白；导航极简（首页 / 解决方案 / 经典案例 / 关于我们 / 联系我们）。",
+    "imagery": "透明玻璃质感的 3D 番茄 + 流体缎带，把『西红柿』从具象果蔬升华为科技感超级符号，呼应『无边界、juicy、连接世界』。",
+    "overallStyle": "干净、国际化、有亲和力又不失科技感——与『AI 驱动 + 本地化』定位一致。"
+  },
+  "commercialExpression": {
+    "strengths": "①品牌名、符号、slogan 三位一体（西红柿 / Juicy / 番茄图形），记忆成本极低；②用『juicy』一词双关『多汁 / 有料』，把品类名变成价值主张；③服务清单清晰，客户能快速判断需要的是不是这六项之一；④明确的转化钩子（限时广告金、9 折、扫码咨询），把『看过』推向『留资』。",
+    "weaknesses": "①英文双关中文受众需副标题解释才能领会；②首屏偏品牌形象，具体能力与案例需滚动才看到，扫读型决策者信息不足；③3D 番茄视觉较重，移动端加载与裁切需验证。"
+  },
+  "futureLearning": {
+    "practice": "把品牌名做成超级符号并放进首屏主视觉；用双关语把『品类』变『价值主张』；首屏就放明确 CTA + 转化钩子。",
+    "practiceUsage": "可用于产品宣传落地页与活动招募页首屏，符号占右、标语占左、CTA 压在标语下方。",
+    "directReference": "品牌名超级符号化、双关口号、首屏 CTA + 具体转化诱因三件套。",
+    "adaptations": "面向中文客户时英文 slogan 必须配中文解释；把能力清单尽量上移，避免首页过于形象化而缺少实质信息。"
+  },
+  "promptNote": "参考西红柿互动，把品牌名做成一个可 3D 化、可延展的超级符号当主视觉，用双关口号强化记忆；首屏同时给出明确的行动按钮和一个具体转化诱因。",
+  "createdAt": "2026-12-15T09:42:00.000Z",
+  "updatedAt": "2026-12-15T09:42:00.000Z"
+}
