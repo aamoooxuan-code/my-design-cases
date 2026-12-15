@@ -20,6 +20,8 @@
   var TOKEN_KEY = 'dkb.token';
   var DRAFT_PREFIX = 'dkb.draft.';
   var DEFAULT_BRANCH = 'main';
+  var DEFAULT_OWNER = 'aamoooxuan-code';
+  var DEFAULT_REPO = 'my-design-cases';
   var DEFAULT_PROMPT_NOTE = '参考 Youdao Ads 品牌规范、英文文案长度或投放场景调整';
   var CONCURRENCY = 6;
 
@@ -382,14 +384,14 @@
   function storageRemove(key) { try { window.localStorage.removeItem(key); return true; } catch (error) { return false; } }
 
   function getConfig() {
-    var config = { owner: '', repo: '', branch: DEFAULT_BRANCH };
+    var config = { owner: DEFAULT_OWNER, repo: DEFAULT_REPO, branch: DEFAULT_BRANCH };
     try {
       var raw = storageGet(CONFIG_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
-          config.owner = String(parsed.owner || '');
-          config.repo = String(parsed.repo || '');
+          config.owner = String(parsed.owner || DEFAULT_OWNER);
+          config.repo = String(parsed.repo || DEFAULT_REPO);
           config.branch = String(parsed.branch || DEFAULT_BRANCH);
         }
       }
@@ -402,6 +404,32 @@
   function saveConfig(config) {
     storageSet(CONFIG_KEY, JSON.stringify({ owner: config.owner, repo: config.repo, branch: config.branch }));
     if (config.token) storageSet(TOKEN_KEY, config.token);
+  }
+
+  /* 一次性连接链接：#connect=<token>
+     token 只放在 URL 片段（不会随请求发到服务器），读取后立即从地址栏清除。 */
+  function consumeConnectHash() {
+    try {
+      var hash = window.location.hash || '';
+      var prefix = '#connect=';
+      if (hash.indexOf(prefix) !== 0) return false;
+      var token = decodeURIComponent(hash.slice(prefix.length)).trim();
+      var clean = window.location.pathname + window.location.search + '#/';
+      if (!/^(ghp_|github_pat_)/.test(token)) {
+        try { history.replaceState(null, '', clean); } catch (e) { window.location.hash = '#/'; }
+        return false;
+      }
+      saveConfig({
+        owner: DEFAULT_OWNER,
+        repo: DEFAULT_REPO,
+        branch: DEFAULT_BRANCH,
+        token: token
+      });
+      try { history.replaceState(null, '', clean); } catch (e) { window.location.hash = '#/'; }
+      return true;
+    } catch (error) {
+      return false;
+    }
   }
 
   function hasToken() { return !!getConfig().token; }
@@ -2028,8 +2056,13 @@
 
   function init() {
     utf8SelfTest();
+    var justConnected = consumeConnectHash();
     bindEvents();
     route();
+    if (justConnected) {
+      state.flash = { type: 'success', text: '连接成功！这台设备以后会自动连接 GitHub，不用再重新设置。' };
+      consumeFlash($('#list-notices'));
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
